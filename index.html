@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Nama Mandarin</title>
+  <style>
+    :root {
+      --merah: #9e1b1b;
+      --merah-gelap: #6e1010;
+      --emas: #f3c65f;
+      --krem: #fff8eb;
+      --teks: #231715;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--merah-gelap), var(--merah));
+      color: var(--teks);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--krem);
+      border: 3px solid var(--emas);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      color: var(--merah-gelap);
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #5c433e;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--merah-gelap);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #d8b475;
+      background: #ffffff;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      color: var(--teks);
+    }
+
+    .btn-utama {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--merah);
+      color: var(--emas);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      border-bottom: 4px solid var(--merah-gelap);
+    }
+
+    .btn-utama:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .hasil {
+      margin-top: 20px;
+      padding: 18px 14px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1.5px dashed var(--merah);
+      display: none;
+    }
+
+    .hanzi {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--merah);
+      letter-spacing: 6px;
+      margin-bottom: 4px;
+    }
+
+    .pinyin {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .arti {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #4a3b38;
+      margin-bottom: 12px;
+    }
+
+    .btn-copy {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--merah);
+      background: var(--krem);
+      color: var(--merah-gelap);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🏮 Nama Mandarin</h1>
+    <p class="sub">Buat nama Mandarin sesuai vibe &amp; sifat pilihanmu</p>
+
+    <label for="namaUser">Nama Panggilan (opsional)</label>
+    <input id="namaUser" type="text" placeholder="Contoh: Raka, Nisa, atau kosongkan" />
+
+    <label for="vibe">Pilih Vibe / Sifat</label>
+    <select id="vibe">
+      <option value="cerdas">Cerdas &amp; Bijak</option>
+      <option value="kuat">Kuat &amp; Berani</option>
+      <option value="tenang">Tenang &amp; Damai</option>
+      <option value="ceria">Ceria &amp; Bersinar</option>
+    </select>
+
+    <button class="btn-utama" onclick="buatNama()">Generate Nama</button>
+
+    <div class="hasil" id="kotakHasil">
+      <div class="hanzi" id="hanziOut"></div>
+      <div class="pinyin" id="pinyinOut"></div>
+      <div class="arti" id="artiOut"></div>
+      <button class="btn-copy" id="btnCopy" onclick="salinHasil()">Salin Nama</button>
+    </div>
+  </div>
+
+  <script>
+    const margaList = [
+      { hanzi: "李", pinyin: "Lǐ", arti: "Marga Li (pohon prem / umum & klasik)" },
+      { hanzi: "王", pinyin: "Wáng", arti: "Marga Wang (raja / pemimpin)" },
+      { hanzi: "陈", pinyin: "Chén", arti: "Marga Chen (kuno / berwibawa)" },
+      { hanzi: "林", pinyin: "Lín", arti: "Marga Lin (hutan / rindang)" },
+      { hanzi: "周", pinyin: "Zhōu", arti: "Marga Zhou (menyeluruh / setia)" }
+    ];
+
+    const karakterByVibe = {
+      cerdas: [
+        { hanzi: "明", pinyin: "míng", arti: "terang & berwawasan" },
+        { hanzi: "睿", pinyin: "ruì", arti: "cerdas & tajam pikiran" },
+        { hanzi: "哲", pinyin: "zhé", arti: "bijaksana" }
+      ],
+      kuat: [
+        { hanzi: "勇", pinyin: "yǒng", arti: "berani" },
+        { hanzi: "强", pinyin: "qiáng", arti: "kuat & tangguh" },
+        { hanzi: "毅", pinyin: "yì", arti: "teguh pendirian" }
+      ],
+      tenang: [
+        { hanzi: "安", pinyin: "ān", arti: "damai & aman" },
+        { hanzi: "静", pinyin: "jìng", arti: "tenang & hening" },
+        { hanzi: "宁", pinyin: "níng", arti: "tenteram" }
+      ],
+      ceria: [
+        { hanzi: "阳", pinyin: "yáng", arti: "hangat seperti matahari" },
+        { hanzi: "欢", pinyin: "huān", arti: "gembira & penuh tawa" },
+        { hanzi: "乐", pinyin: "lè", arti: "bahagia" }
+      ]
+    };
+
+    const namaKeduaList = [
+      { hanzi: "轩", pinyin: "xuān", arti: "anggun & lapang" },
+      { hanzi: "宇", pinyin: "yǔ", arti: "semesta yang luas" },
+      { hanzi: "涵", pinyin: "hán", arti: "penuh pengertian" },
+      { hanzi: "泽", pinyin: "zé", arti: "penuh kebaikan" }
+    ];
+
+    function acak(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buatNama() {
+      const namaUser = document.getElementById("namaUser").value.trim();
+      const vibe = document.getElementById("vibe").value;
+
+      const marga = acak(margaList);
+      const sifat = acak(karakterByVibe[vibe]);
+      const kedua = acak(namaKeduaList);
+
+      const hanziGabung = marga.hanzi + sifat.hanzi + kedua.hanzi;
+      const pinyinGabung = `${marga.pinyin} ${sifat.pinyin}${kedua.pinyin}`;
+
+      const sapaan = namaUser ? `Untuk <b>${namaUser}</b>: ` : "";
+      const artiGabung = `${sapaan}${marga.arti}, dipadukan dengan makna <b>${sifat.arti}</b> dan <b>${kedua.arti}</b>.`;
+
+      document.getElementById("hanziOut").textContent = hanziGabung;
+      document.getElementById("pinyinOut").textContent = pinyinGabung;
+      document.getElementById("artiOut").innerHTML = artiGabung;
+      document.getElementById("kotakHasil").style.display = "block";
+      document.getElementById("btnCopy").textContent = "Salin Nama";
+    }
+
+    function salinHasil() {
+      const hanzi = document.getElementById("hanziOut").textContent;
+      const pinyin = document.getElementById("pinyinOut").textContent;
+      const teks = `${hanzi} (${pinyin})`;
+      navigator.clipboard.writeText(teks);
+      document.getElementById("btnCopy").textContent = "Tersalin!";
+    }
+  </script>
+</body>
+  </html>
+  
