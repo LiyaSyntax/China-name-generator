@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Nama China · ZìLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;700&family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #fbf7f4;
+      --accent-crimson: #b83232;
+      --accent-crimson-dark: #942424;
+      --accent-gold: #c8963e;
+      --surface: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(184, 50, 50, 0.14);
+      --text-main: #231918;
+      --text-muted: #6e5d5b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(232, 165, 152, 0.32) 0%, transparent 42%),
+        radial-gradient(circle at 88% 20%, rgba(235, 198, 138, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(216, 131, 131, 0.22) 0%, transparent 50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 16px 24px;
+      overflow-x: hidden;
+    }
+
+    /* Hilangkan sorotan blok biru & seleksi teks bawaan browser pada tombol */
+    button,
+    select,
+    .nav-btn,
+    .chip-btn,
+    .filter-btn,
+    .btn-generate,
+    .btn-secondary,
+    .speaker-btn {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .bg-watermark {
+      position: fixed;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13rem;
+      font-weight: 700;
+      color: rgba(184, 50, 50, 0.035);
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wm-1 { top: -20px; left: -15px; }
+    .wm-2 { bottom: 10px; right: -10px; }
+
+    /* Banner Brand Utama ZìLab (Polosan Jumbo Tanpa Bingkai) */
+    .brand-banner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      width: 100%;
+      max-width: 920px;
+      margin-bottom: 22px;
+      padding: 4px 10px;
+    }
+
+    .banner-hanzi-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 2rem;
+      color: var(--accent-crimson);
+      letter-spacing: 0.16em;
+      line-height: 1;
+      margin-bottom: 6px;
+      opacity: 0.95;
+    }
+
+    .banner-hanzi-accent::before,
+    .banner-hanzi-accent::after {
+      content: "";
+      display: inline-block;
+      width: 34px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold));
+    }
+
+    .banner-hanzi-accent::after {
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(4.2rem, 15vw, 5.8rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #231918 22%, #9a2424 72%, #c2882c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .brand-tagline {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.025em;
+    }
+
+    .navbar {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 24px;
+    }
+
+    .nav-pill {
+      position: relative;
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px -6px rgba(72, 34, 30, 0.08);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .nav-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      width: calc((100% - 12px) / 3);
+      background: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 2px 10px rgba(72, 34, 30, 0.1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+
+    .nav-pill.pos-1 .nav-indicator {
+      transform: translateX(calc(100% + 2px));
+    }
+
+    .nav-pill.pos-2 .nav-indicator {
+      transform: translateX(calc(200% + 4px));
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      width: 96px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 999px;
+      transition: color 0.28s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-crimson);
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 20px 45px -12px rgba(72, 34, 30, 0.12),
+        0 4px 12px rgba(72, 34, 30, 0.04);
+      border-radius: 26px;
+      padding: 26px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #d98276, var(--accent-crimson), var(--accent-gold));
+    }
+
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .page-view.active {
+      display: block;
+      animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-view.leaving {
+      display: block;
+      animation: pageLeave 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pageLeave {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-8px) scale(0.99); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(184, 50, 50, 0.08);
+      color: var(--accent-crimson);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.52rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #e7dcd8;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-crimson);
+      box-shadow: 0 0 0 4px rgba(184, 50, 50, 0.1);
+    }
+
+    .kamus-controls {
+      margin-bottom: 12px;
+    }
+
+    .kamus-search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .kamus-search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #8a7875;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .kamus-search-wrap:focus-within .kamus-search-icon {
+      color: var(--accent-crimson);
+    }
+
+    .kamus-search-input {
+      padding: 10px 14px 10px 38px;
+      font-size: 0.86rem;
+      border-radius: 13px;
+    }
+
+    .style-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1.5px solid #e7dcd8;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn.active {
+      border-color: var(--accent-crimson);
+      background: rgba(184, 50, 50, 0.08);
+      color: var(--accent-crimson);
+    }
+
+    .btn-generate {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent-crimson), var(--accent-crimson-dark));
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 22px -6px rgba(184, 50, 50, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-generate:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px -6px rgba(184, 50, 50, 0.48);
+    }
+
+    .btn-generate:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-generate.loading {
+      background: linear-gradient(135deg, #c64646, #9d2929);
+      cursor: wait;
+    }
+
+    .btn-generate.locked {
+      background: #d8cecb;
+      color: #7a6d6b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spinBtn 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spinBtn {
+      to { transform: rotate(360deg); }
+    }
+
+    .lock-note {
+      text-align: center;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 18px;
+      padding: 20px 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fffdfb 0%, #fcf4ef 100%);
+      border: 1.5px solid var(--border-soft);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .result-box.reveal {
+      display: block;
+      animation: cardPopReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .result-box.hiding {
+      display: block;
+      pointer-events: none;
+      animation: resultFadeOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    @keyframes cardPopReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes resultFadeOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    }
+
+    .hanzi-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .char-pill {
+      background: #ffffff;
+      border: 1px solid rgba(184, 50, 50, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px 6px;
+      box-shadow: 0 4px 12px rgba(72, 34, 30, 0.05);
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      min-width: 72px;
+    }
+
+    .result-box.reveal .char-pill:nth-child(1) { animation: charFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
+    .result-box.reveal .char-pill:nth-child(2) { animation: charFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards; }
+    .result-box.reveal .char-pill:nth-child(3) { animation: charFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards; }
+
+    @keyframes charFadeUp {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pinyin-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 5px;
+      opacity: 0;
+      max-width: 100%;
+    }
+
+    .speaker-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(184, 50, 50, 0.22);
+      background: rgba(184, 50, 50, 0.06);
+      color: var(--accent-crimson);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .speaker-btn:hover {
+      background: rgba(184, 50, 50, 0.12);
+      border-color: rgba(184, 50, 50, 0.42);
+    }
+
+    .speaker-btn:active {
+      transform: scale(0.94);
+    }
+
+    .speaker-btn svg {
+      width: 16px;
+      height: 16px;
+      overflow: visible;
+    }
+
+    .speaker-btn .wave {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      transform-origin: 11px 12px;
+    }
+
+    .speaker-btn.is-speaking {
+      background: rgba(200, 150, 62, 0.18);
+      border-color: var(--accent-gold);
+      color: var(--accent-crimson-dark);
+      box-shadow: 0 0 0 3px rgba(200, 150, 62, 0.22);
+    }
+
+    .speaker-btn.is-speaking .wave-1 {
+      animation: speakerWavePulse 1.15s ease-in-out infinite;
+    }
+
+    .speaker-btn.is-speaking .wave-2 {
+      animation: speakerWavePulse 1.15s ease-in-out 0.22s infinite;
+    }
+
+    @keyframes speakerWavePulse {
+      0%, 100% {
+        opacity: 0.35;
+        transform: scale(0.92);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    .char-hanzi {
+      display: block;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--accent-crimson);
+      line-height: 1.15;
+    }
+
+    .char-role {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-gold);
+      margin-top: 3px;
+    }
+
+    .pinyin-text {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .tone-note {
+      font-size: 0.76rem;
+      color: var(--accent-crimson);
+      font-weight: 600;
+      margin-bottom: 4px;
+      opacity: 0;
+    }
+
+    .speech-status {
+      font-size: 0.76rem;
+      color: var(--accent-crimson-dark);
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 8px;
+      opacity: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .meaning-text {
+      font-size: 0.85rem;
+      line-height: 1.58;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      opacity: 0;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      opacity: 0;
+    }
+
+    .result-box.reveal .pinyin-line { animation: fadeSimple 0.4s ease 0.38s forwards; }
+    .result-box.reveal .tone-note { animation: fadeSimple 0.4s ease 0.44s forwards; }
+    .result-box.reveal .speech-status { animation: fadeSimple 0.4s ease 0.48s forwards; }
+    .result-box.reveal .meaning-text { animation: fadeSimple 0.4s ease 0.52s forwards; }
+    .result-box.reveal .result-actions { animation: fadeSimple 0.4s ease 0.58s forwards; }
+
+    @keyframes fadeSimple {
+      to { opacity: 1; }
+    }
+
+    .btn-secondary {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(184, 50, 50, 0.25);
+      background: #ffffff;
+      color: var(--accent-crimson);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(184, 50, 50, 0.06);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .history-section {
+      display: none;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(184, 50, 50, 0.1);
+      min-width: 0;
+    }
+
+    .history-section.visible {
+      display: block;
+    }
+
+    .history-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(184, 50, 50, 0.09);
+      font-size: 0.82rem;
+      min-width: 0;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .history-item:hover {
+      border-color: rgba(200, 150, 62, 0.45);
+      background: #ffffff;
+    }
+
+    .history-item > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .history-hanzi {
+      font-family: 'Noto Serif SC', serif;
+      font-weight: 700;
+      color: var(--accent-crimson);
+      margin-right: 6px;
+    }
+
+    .history-meta {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid #e7dcd8;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn.active {
+      border-color: var(--accent-crimson);
+      background: rgba(184, 50, 50, 0.08);
+      color: var(--accent-crimson);
+    }
+
+    .kamus-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kamus-list.is-updating {
+      opacity: 0.25;
+      transform: translateY(5px);
+    }
+
+    .kamus-empty {
+      grid-column: 1 / -1;
+      padding: 24px 14px;
+      text-align: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(184, 50, 50, 0.2);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .kamus-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(184, 50, 50, 0.1);
+      min-width: 0;
+      animation: kamusItemIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes kamusItemIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kamus-char {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent-crimson);
+      min-width: 54px;
+      flex-shrink: 0;
+      text-align: center;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .kamus-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kamus-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      margin-bottom: 4px;
+    }
+
+    .kamus-pinyin {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      overflow-wrap: anywhere;
+    }
+
+    .kamus-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      background: rgba(200, 150, 62, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .kamus-arti {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+      overflow-wrap: anywhere;
+    }
+
+    .about-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(184, 50, 50, 0.18), transparent);
+      margin: 0 0 18px;
+    }
+
+    .about-content p {
+      font-size: 0.9rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .about-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleBurst 0.75s ease-out forwards;
+    }
+
+    @keyframes sparkleBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+
+    /* Footer Konsisten Rata Tengah di Semua Ukuran Layar & Tetap di Dasar Halaman */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(110, 93, 91, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #8a7875;
+      letter-spacing: 0.015em;
+    }
+
+    .footer-brand {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      font-size: 0.74rem;
+      color: #968582;
+    }
+
+    /* Penyesuaian Desktop & Layar Lebar */
+    @media (min-width: 768px) {
+      body {
+        padding: 28px 28px 32px;
+      }
+
+      .brand-banner,
+      .wrapper,
+      .site-footer {
+        max-width: 920px;
+      }
+
+      .wrapper {
+        margin-bottom: 32px;
+      }
+
+      .banner-hanzi-accent {
+        font-size: 2.3rem;
+        margin-bottom: 8px;
+      }
+
+      .brand-title {
+        font-size: 6.4rem;
+        margin-bottom: 8px;
+      }
+
+      .brand-tagline {
+        font-size: 1.08rem;
+      }
+
+      .navbar {
+        margin-bottom: 28px;
+      }
+
+      .card {
+        padding: 32px 34px;
+        border-radius: 28px;
+      }
+
+      .header {
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 1.72rem;
+      }
+
+      #pageGenerator.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      #pageGenerator .header,
+      #pageGenerator .generator-form-col,
+      #pageGenerator .generator-output-col {
+        width: 100%;
+        max-width: 540px;
+        min-width: 0;
+      }
+
+      #pageGenerator .generator-output-col .result-box {
+        margin-top: 20px;
+      }
+
+      .kamus-controls {
+        display: grid;
+        grid-template-columns: minmax(240px, 1.25fr) minmax(240px, 1fr);
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .kamus-search-wrap {
+        margin-bottom: 0;
+      }
+
+      .filter-row {
+        margin-bottom: 0;
+      }
+
+      .kamus-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        max-height: 440px;
+      }
+
+      .about-content {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .site-footer {
+        padding-top: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-watermark wm-1">华</div>
+  <div class="bg-watermark wm-2">韵</div>
+
+  <header class="brand-banner" aria-label="Identitas Aplikasi ZìLab">
+    <div class="banner-hanzi-accent" aria-hidden="true">字韵</div>
+    <div class="brand-title">ZìLab</div>
+    <p class="brand-tagline">Ruang Eksplorasi Aksara &amp; Nama Mandarin</p>
+  </header>
+
+  <nav class="navbar" aria-label="Navigasi Halaman">
+    <div class="nav-pill" id="navPill">
+      <span class="nav-indicator"></span>
+      <button class="nav-btn active" id="tabGenerator" onclick="pindahHalaman('generator', 0)">Generator</button>
+      <button class="nav-btn" id="tabKamus" onclick="pindahHalaman('kamus', 1)">Kamus</button>
+      <button class="nav-btn" id="tabAbout" onclick="pindahHalaman('about', 2)">About</button>
+    </div>
+  </nav>
+
+  <main class="wrapper">
+    <section class="card">
+      <!-- Halaman 1: Generator -->
+      <div class="page-view active" id="pageGenerator">
+        <div class="header">
+          <span class="pill-tag">✦ Chinese Name Studio</span>
+          <h1>Generator Nama China</h1>
+          <p class="subtitle">Temukan kombinasi marga &amp; aksara Hanzi yang selaras dengan karakter pilihanmu</p>
+        </div>
+
+        <div class="generator-form-col">
+          <div class="form-group">
+            <label for="namaUser">Nama Panggilan</label>
+            <input id="namaUser" type="text" placeholder="Masukkan nama" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label>Kesan Nama</label>
+            <div class="style-chips" id="kesanChips">
+              <button type="button" class="chip-btn active" data-kesan="netral" onclick="pilihKesan('netral')">Netral</button>
+              <button type="button" class="chip-btn" data-kesan="maskulin" onclick="pilihKesan('maskulin')">Maskulin</button>
+              <button type="button" class="chip-btn" data-kesan="feminin" onclick="pilihKesan('feminin')">Feminin</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Preferensi Nuansa</label>
+            <div class="style-chips" id="styleChips">
+              <button type="button" class="chip-btn active" data-style="netral" onclick="pilihNuansa('netral')">Netral</button>
+              <button type="button" class="chip-btn" data-style="lembut" onclick="pilihNuansa('lembut')">Lembut</button>
+              <button type="button" class="chip-btn" data-style="tegas" onclick="pilihNuansa('tegas')">Tegas</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="vibe">Pilih Vibe / Karakter</label>
+            <select id="vibe">
+              <option value="cerdas">Cerdas &amp; Bijaksana</option>
+              <option value="kuat">Kuat &amp; Berani</option>
+              <option value="tenang">Tenang &amp; Damai</option>
+              <option value="ceria">Ceria &amp; Hangat</option>
+              <option value="anggun">Anggun &amp; Berwibawa</option>
+            </select>
+          </div>
+
+          <button class="btn-generate locked" id="btnGenerate" disabled onclick="buatNama()">Generate Nama Mandarin</button>
+          <p class="lock-note" id="lockNote">Masukkan nama panggilan terlebih dahulu untuk membuat nama.</p>
+        </div>
+
+        <div class="generator-output-col">
+          <div class="result-box" id="kotakHasil">
+            <div class="hanzi-row" id="hanziRow"></div>
+
+            <div class="pinyin-line">
+              <span class="pinyin-text" id="pinyinOut"></span>
+              <button
+                type="button"
+                class="speaker-btn"
+                id="btnSpeak"
+                aria-label="Dengarkan pelafalan Mandarin"
+                aria-pressed="false"
+                title="Dengarkan pelafalan Mandarin"
+                onclick="toggleSuaraMandarin()"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+                  <path class="wave wave-1" d="M15.5 8.8a5 5 0 0 1 0 6.4"></path>
+                  <path class="wave wave-2" d="M18.6 6.2a8.8 8.8 0 0 1 0 11.6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="tone-note" id="toneOut"></div>
+            <div class="speech-status" id="speechStatus" role="status" aria-live="polite"></div>
+            <p class="meaning-text" id="artiOut"></p>
+            <div class="result-actions">
+              <button type="button" class="btn-secondary" id="btnCopy" onclick="salinNamaSingkat()">Salin Nama</button>
+              <button type="button" class="btn-secondary" id="btnCopyFull" onclick="salinFormatLengkap()">Salin Lengkap</button>
+              <button type="button" class="btn-secondary" id="btnDownloadPng" onclick="unduhKartuPng()">Unduh PNG</button>
+            </div>
+          </div>
+
+          <div class="history-section" id="historySection">
+            <div class="history-title">Riwayat Sesi Ini</div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Halaman 2: Kamus -->
+      <div class="page-view" id="pageKamus">
+        <div class="header">
+          <span class="pill-tag">✦ Koleksi Aksara</span>
+          <h1>Kamus Karakter</h1>
+          <p class="subtitle">Makna dasar marga, aksara, dan contoh nama pada referensi ZìLab</p>
+        </div>
+
+        <div class="kamus-controls">
+          <div class="kamus-search-wrap">
+            <svg class="kamus-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="cariKamus"
+              class="kamus-search-input"
+              type="text"
+              placeholder="Cari aksara, pinyin, arti, atau vibe..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-row" id="filterRow">
+            <button type="button" class="filter-btn active" onclick="filterKamus('semua', this)">Semua</button>
+            <button type="button" class="filter-btn" onclick="filterKamus('marga', this)">Marga</button>
+            <button type="button" class="filter-btn" onclick="filterKamus('karakter', this)">Aksara</button>
+            <button type="button" class="filter-btn" onclick="filterKamus('contoh', this)">Nama</button>
+          </div>
+        </div>
+
+        <div class="kamus-list" id="kamusList"></div>
+      </div>
+
+      <!-- Halaman 3: About -->
+      <div class="page-view" id="pageAbout">
+        <div class="header">
+          <span class="pill-tag">✦ Tentang Aplikasi</span>
+          <h1>Tentang ZìLab</h1>
+        </div>
+        <div class="about-divider"></div>
+        <div class="about-content">
+          <p>ZìLab adalah generator nama China berbasis web yang dirancang untuk memberikan referensi nama kreatif dan edukatif. Nama yang dihasilkan tidak bersifat resmi, bukan transliterasi baku, dan bukan acuan penamaan formal maupun kultural yang mengikat.</p>
+          <p>Setiap nama disusun menggunakan marga umum serta karakter yang lazim digunakan dalam penamaan manusia, dilengkapi pinyin, arti ringkas, dan penjelasan makna yang kontekstual.</p>
+          <p>Pemilihan karakter dan interpretasi makna pada aplikasi ini bersifat ilustratif, mengingat penamaan Tionghoa yang sesungguhnya memiliki kaidah bahasa, pelafalan nada, serta pertimbangan budaya yang lebih mendalam.</p>
+          <p>Aplikasi ini berjalan sepenuhnya di browser tanpa menggunakan API eksternal dan tidak menyimpan data pengguna.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Footer Situs">
+    <span class="footer-brand">©ZìLab · LiyaSyntax 2026</span>
+    <span class="footer-note">Referensi Kreatif Aksara &amp; Nama Mandarin</span>
+  </footer>
+
+  <canvas id="kartuCanvas" width="900" height="1200" style="display: none;"></canvas>
+
+  <script>
+    const daftarMarga = [
+      "林", "陈", "李", "王", "周", "沈", "苏", "叶", "许", "郑",
+      "张", "刘", "杨", "黄", "赵", "吴", "徐", "孙", "马", "朱",
+      "胡", "郭", "何", "高", "罗", "梁", "谢", "宋", "唐", "韩"
+    ];
+
+    const infoAksara = {
+      /* 10 Marga Awal */
+      "林": { pinyin: "Lín", arti: "Marga Lin; arti dasar aksara adalah 'hutan' (dua pohon 木), lazim melambangkan keteduhan dan pertumbuhan." },
+      "陈": { pinyin: "Chén", arti: "Marga Chen; salah satu marga terbesar di Tiongkok, berasal dari nama negara bagian kuno Chen pada masa Dinasti Zhou." },
+      "李": { pinyin: "Lǐ", arti: "Marga Li; arti dasar 'pohon prem/plum', salah satu marga paling umum dan merupakan marga kekaisaran Dinasti Tang." },
+      "王": { pinyin: "Wáng", arti: "Marga Wang; arti dasar 'raja/pemimpin', marga klasik yang luas dan berasal dari garis keturunan bangsawan kuno." },
+      "周": { pinyin: "Zhōu", arti: "Marga Zhou; berkaitan dengan Dinasti Zhou bersejarah serta makna dasar aksara 'menyeluruh/melingkupi'." },
+      "沈": { pinyin: "Shěn", arti: "Marga Shen; berasal dari nama negara bagian kuno Shen pada masa Dinasti Zhou, aksaranya juga bermakna 'mendalam/tenang'." },
+      "苏": { pinyin: "Sū", arti: "Marga Su; arti dasar berkaitan dengan tumbuhan herbal (perilla) serta makna 'bangkit kembali/kesegaran'." },
+      "叶": { pinyin: "Yè", arti: "Marga Ye; arti dasar 'daun', berasal dari wilayah kuno Ye di Henan dan melambangkan kesinambungan." },
+      "许": { pinyin: "Xǔ", arti: "Marga Xu; berasal dari negara bagian kuno Xu pada zaman Dinasti Zhou, arti dasar aksaranya 'mengizinkan/menjanjikan'." },
+      "郑": { pinyin: "Zhèng", arti: "Marga Zheng; berasal dari nama negara bagian Zheng pada masa Musim Semi dan Gugur di Tiongkok kuno." },
+
+      /* 20 Marga Tambahan (Akurat Secara Historis & Makna Aksara) */
+      "张": { pinyin: "Zhāng", arti: "Marga Zhang; salah satu marga terbesar di Tiongkok, arti dasar aksara 'membentangkan busur' (gabungan busur 弓 dan panjang 长)." },
+      "刘": { pinyin: "Liú", arti: "Marga Liu; marga kekaisaran Dinasti Han yang sangat bersejarah dalam peradaban Tiongkok." },
+      "杨": { pinyin: "Yáng", arti: "Marga Yang; arti dasar merujuk pada 'pohon poplar/dedalu', marga klasik yang banyak tersebar di Tiongkok." },
+      "黄": { pinyin: "Huáng", arti: "Marga Huang; arti dasar 'kuning/keemasan' (warna tanah pusat dalam kosmologi kuno), juga berasal dari negara kuno Huang." },
+      "赵": { pinyin: "Zhào", arti: "Marga Zhao; marga kekaisaran Dinasti Song serta nama salah satu negara bagian kuat pada zaman Negara-Negara Berperang." },
+      "吴": { pinyin: "Wú", arti: "Marga Wu; berasal dari nama negara bagian kuno Wu di wilayah hilir Sungai Yangtze." },
+      "徐": { pinyin: "Xú", arti: "Marga Xu; berasal dari negara bagian kuno Xu, arti dasar aksaranya 'perlahan/tenang dan teratur'." },
+      "孙": { pinyin: "Sūn", arti: "Marga Sun; arti dasar 'cucu/keturunan', marga kuno yang tercatat sejak zaman Musim Semi dan Gugur." },
+      "马": { pinyin: "Mǎ", arti: "Marga Ma; arti dasar 'kuda', berakar dari wilayah kuno Zhao She (Mafu) dan melambangkan ketangkasan." },
+      "朱": { pinyin: "Zhū", arti: "Marga Zhu; arti dasar 'merah vermilion', merupakan marga kekaisaran Dinasti Ming." },
+      "胡": { pinyin: "Hú", arti: "Marga Hu; berasal dari negara bagian kuno Hu serta garis keturunan bangsawan negara Chen." },
+      "郭": { pinyin: "Guō", arti: "Marga Guo; arti dasar 'tembok luar kota', berasal dari wilayah negara bagian kuno Guo pada masa Dinasti Zhou." },
+      "何": { pinyin: "Hé", arti: "Marga He; berasal dari cabang klan bangsawan negara bagian Han kuno di Tiongkok." },
+      "高": { pinyin: "Gāo", arti: "Marga Gao; arti dasar 'tinggi/luhur', berakar dari gelar kehormatan bangsawan negara Qi kuno." },
+      "罗": { pinyin: "Luó", arti: "Marga Luo; berasal dari nama negara bagian kuno Luo pada masa Dinasti Zhou." },
+      "梁": { pinyin: "Liáng", arti: "Marga Liang; arti dasar 'balok penopang/jembatan', berasal dari negara bagian kuno Liang di wilayah Shaanxi." },
+      "谢": { pinyin: "Xiè", arti: "Marga Xie; arti dasar 'berterima kasih/mengucapkan terima kasih', berasal dari wilayah feodal kuno Xie." },
+      "宋": { pinyin: "Sòng", arti: "Marga Song; berasal dari wilayah kuno Song pada zaman Dinasti Zhou di wilayah Henan." },
+      "唐": { pinyin: "Táng", arti: "Marga Tang; berasal dari wilayah kuno Tang (berkaitan dengan legenda Kaisar Yao dan Dinasti Tang)." },
+      "韩": { pinyin: "Hán", arti: "Marga Han; berasal dari negara bagian kuno Han pada masa Negara-Negara Berperang di Tiongkok." },
+
+      /* Aksara Nama */
+      "明": { pinyin: "míng", arti: "Arti dasar 'terang/cahaya' (gabungan matahari 日 dan bulan 月), melambangkan kejernihan akal dan wawasan." },
+      "睿": { pinyin: "ruì", arti: "Arti umum 'cerdas/tajam pandangan', sering dipakai untuk harapan kecerdasan dan pertimbangan matang." },
+      "哲": { pinyin: "zhé", arti: "Arti umum 'bijaksana/arif', berkaitan dengan pemahaman mendalam atas prinsip kehidupan." },
+      "慧": { pinyin: "huì", arti: "Arti umum 'cerdik/berhikmat', menggambarkan ketajaman berpikir dan kepekaan." },
+      "博": { pinyin: "bó", arti: "Arti dasar 'luas/banyak/melimpah', sering dikaitkan dengan keluasan ilmu dan pengalaman." },
+      "勇": { pinyin: "yǒng", arti: "Arti dasar 'berani/gagah', melambangkan keberanian menghadapi tantangan." },
+      "毅": { pinyin: "yì", arti: "Arti umum 'teguh/tabah', menggambarkan ketetapan hati dan konsistensi." },
+      "强": { pinyin: "qiáng", arti: "Arti dasar 'kuat/kokoh', menandakan daya tahan dan kekuatan." },
+      "刚": { pinyin: "gāng", arti: "Arti dasar 'tegas/keras seperti baja', melambangkan prinsip yang kuat." },
+      "安": { pinyin: "ān", arti: "Arti dasar 'aman/damai/tenang' (atap 宀 di atas perempuan 女), harapan ketenteraman." },
+      "静": { pinyin: "jìng", arti: "Arti dasar 'tenang/hening', menggambarkan ketenangan batin dan fokus." },
+      "宁": { pinyin: "níng", arti: "Arti dasar 'tenteram/damai', sering dipakai untuk suasana harmonis dan tidak tergesa." },
+      "和": { pinyin: "hé", arti: "Arti dasar 'harmonis/rukun/selaras', nilai penting dalam tradisi sosial Tiongkok." },
+      "阳": { pinyin: "yáng", arti: "Arti dasar 'sisi terang/matahari/yang', sering dikaitkan dengan kehangatan dan keterbukaan." },
+      "欢": { pinyin: "huān", arti: "Arti dasar 'gembira/bersukacita', melambangkan rasa senang dan kehangatan." },
+      "乐": { pinyin: "lè", arti: "Arti dasar 'senang/bahagia/musik' (dibaca lè untuk gembira), harapan kebahagiaan." },
+      "畅": { pinyin: "chàng", arti: "Arti dasar 'lancar/leluasa/lapang', menggambarkan alur yang bebas hambatan dan riang." },
+      "雅": { pinyin: "yǎ", arti: "Arti dasar 'halus/beradab/anggun', merujuk pada keanggunan sikap dan tata krama." },
+      "清": { pinyin: "qīng", arti: "Arti dasar 'jernih/bersih', melambangkan kejernihan hati dan kesederhanaan yang murni." },
+      "舒": { pinyin: "shū", arti: "Arti dasar 'meregangkan/nyaman/tenang', menggambarkan kelapangan dan ketenangan." },
+      "婉": { pinyin: "wǎn", arti: "Arti umum 'lembut/ramah/luwes', sering dipakai untuk kesan santun dan menenangkan." },
+      "轩": { pinyin: "xuān", arti: "Arti dasar 'beranda/ruang tinggi/anggun', sering dipakai dalam nama untuk kesan lapang dan bermartabat." },
+      "宇": { pinyin: "yǔ", arti: "Arti dasar 'atap/ruang/semesta', melambangkan keluasan pandangan dan ruang gerak." },
+      "涵": { pinyin: "hán", arti: "Arti dasar 'merendam/menampung/mengandung', sering dimaknai kelapangan menerima dan kedalaman sikap." },
+      "泽": { pinyin: "zé", arti: "Arti dasar 'genangan air/rawa/kebaikan yang mengairi', melambangkan kemurahan dan manfaat bagi sesama." },
+      "晨": { pinyin: "chén", arti: "Arti dasar 'pagi/fajar', sering dipakai untuk melambangkan awal yang segar dan penuh harapan." },
+      "澜": { pinyin: "lán", arti: "Arti dasar 'gelombang air besar', melambangkan dinamika dan energi yang kuat." },
+      "然": { pinyin: "rán", arti: "Arti dasar 'demikian/alami', sering menjadi penutup nama yang terasa alami dan berimbang." },
+      "羽": { pinyin: "yǔ", arti: "Arti dasar 'bulu sayap', sering dikaitkan dengan keringanan langkah dan kebebasan." },
+      "墨": { pinyin: "mò", arti: "Arti dasar 'tinta', sering dikaitkan dengan tradisi tulis-menulis dan ketekunan belajar." }
+    };
+
+    const daftarNamaReferensi = [
+      { hanzi: "林明轩", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "陈睿涵", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "李哲宇", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "王慧然", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周博远", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈明泽", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏睿智", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶慧琳", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "许哲瀚", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑明朗", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "林睿思", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "陈博涵", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李明哲", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "王慧敏", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周睿轩", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈哲涵", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏明远", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶慧心", vibe: "cerdas", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "许博宇", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑睿明", vibe: "cerdas", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+
+      { hanzi: "王勇毅", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "陈强轩", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李刚宇", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "周勇泽", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "林毅然", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈强澜", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏刚毅", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶勇明", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "许强涵", vibe: "kuat", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑毅峰", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "王刚轩", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "陈勇宇", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李毅泽", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "周强远", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "林刚明", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈勇涵", vibe: "kuat", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏毅轩", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶强宇", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "许勇澜", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑刚泽", vibe: "kuat", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+
+      { hanzi: "沈安宁", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "林静涵", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "陈和安", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "李宁远", vibe: "tenang", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "王静怡", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周安然", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "苏和静", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "叶宁泽", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "许安宇", vibe: "tenang", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑静轩", vibe: "tenang", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈和泽", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "林安晨", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "陈静然", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "李和宁", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "王安涵", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周静宇", vibe: "tenang", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏安宁", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "叶和然", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "许静泽", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "郑安晨", vibe: "tenang", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+
+      { hanzi: "李阳晨", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "王欢畅", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "陈乐然", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "林阳泽", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "周欢颜", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "沈乐宇", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "苏阳明", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶欢涵", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "许乐晨", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "郑阳轩", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李欢然", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "王乐泽", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "陈阳宇", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "林欢晨", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周乐轩", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "沈阳然", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "苏欢宇", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "叶乐明", vibe: "ceria", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "许阳涵", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑欢泽", vibe: "ceria", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+
+      { hanzi: "陈雅清", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "林清舒", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "王雅轩", vibe: "anggun", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李清涵", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周婉清", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "沈雅然", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "苏清宇", vibe: "anggun", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "叶舒雅", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "许清泽", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "maskulin", "feminin"] },
+      { hanzi: "郑雅涵", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "陈舒然", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "林雅宁", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "王清远", vibe: "anggun", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "李雅晨", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "周清舒", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "沈婉然", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "苏雅泽", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] },
+      { hanzi: "叶清轩", vibe: "anggun", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "许雅宇", vibe: "anggun", nuansa: ["netral", "tegas"], kesan: ["netral", "maskulin"] },
+      { hanzi: "郑清然", vibe: "anggun", nuansa: ["netral", "lembut"], kesan: ["netral", "feminin"] }
+    ];
+
+    const artiTambahan = {
+      "智": { pinyin: "zhì", arti: "Arti dasar 'kecerdasan/kebijaksanaan', sering merujuk pada pertimbangan yang matang." },
+      "琳": { pinyin: "lín", arti: "Arti dasar 'batu giok indah', sering dipakai sebagai aksara nama dengan nuansa berharga." },
+      "瀚": { pinyin: "hàn", arti: "Arti dasar 'luas/seperti lautan', menggambarkan keluasan wawasan." },
+      "朗": { pinyin: "lǎng", arti: "Arti dasar 'terang/jernih/riang', sering dikaitkan dengan sikap terbuka dan jelas." },
+      "思": { pinyin: "sī", arti: "Arti dasar 'berpikir/merenungkan', berkaitan dengan perenungan dan perhatian." },
+      "敏": { pinyin: "mǐn", arti: "Arti dasar 'tangkas/sigap/peka', melambangkan ketangkasan berpikir dan bertindak." },
+      "心": { pinyin: "xīn", arti: "Arti dasar 'hati/pusat batin', sering dipakai untuk makna ketulusan dan niat." },
+      "峰": { pinyin: "fēng", arti: "Arti dasar 'puncak gunung', melambangkan ketinggian capaian atau keteguhan." },
+      "怡": { pinyin: "yí", arti: "Arti dasar 'gembira/nyaman/tenang', sering dipakai untuk suasana hati yang damai." },
+      "颜": { pinyin: "yán", arti: "Arti dasar 'wajah/raut muka/warna', sering berkaitan dengan ekspresi atau penampilan." },
+      "远": { pinyin: "yuǎn", arti: "Arti dasar 'jauh', dalam nama sering dikaitkan dengan pandangan jangka panjang." }
+    };
+
+    const labelVibeMap = {
+      cerdas: "Cerdas & Bijaksana",
+      kuat: "Kuat & Berani",
+      tenang: "Tenang & Damai",
+      ceria: "Ceria & Hangat",
+      anggun: "Anggun & Berwibawa"
+    };
+
+    function getInfoKarakter(char) {
+      if (infoAksara[char]) return infoAksara[char];
+      if (artiTambahan[char]) return artiTambahan[char];
+      return { pinyin: char, arti: "Aksara Hanzi dalam koleksi nama referensi." };
+    }
+
+    function escapeHtml(teks) {
+      return String(teks)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const inputNama = document.getElementById("namaUser");
+    const selectVibe = document.getElementById("vibe");
+    const btnGenerate = document.getElementById("btnGenerate");
+    const lockNote = document.getElementById("lockNote");
+    const kotakHasil = document.getElementById("kotakHasil");
+    const cariKamusInput = document.getElementById("cariKamus");
+    const btnSpeak = document.getElementById("btnSpeak");
+    const speechStatusEl = document.getElementById("speechStatus");
+
+    const navPill = document.getElementById("navPill");
+    const tabGenerator = document.getElementById("tabGenerator");
+    const tabKamus = document.getElementById("tabKamus");
+    const tabAbout = document.getElementById("tabAbout");
+
+    const pages = {
+      generator: document.getElementById("pageGenerator"),
+      kamus: document.getElementById("pageKamus"),
+      about: document.getElementById("pageAbout")
+    };
+
+    let halamanAktif = "generator";
+    let sedangTransisi = false;
+    let kesanAktif = "netral";
+    let nuansaAktif = "netral";
+    let sudahGenerateUntukInputIni = false;
+    let sedangLoading = false;
+    let nilaiNamaSaatGenerate = "";
+    let timerLoading = null;
+    let timerHideResult = null;
+    let timerCariKamus = null;
+    let timerRenderKamus = null;
+    let teksSalinSingkat = "";
+    let teksSalinLengkap = "";
+    let kategoriKamusAktif = "semua";
+    const riwayatSesi = [];
+
+    let dataAktif = null;
+    let sedangMemutarSuara = false;
+    let utteranceAktif = null;
+
+    function setPesanSuara(pesan) {
+      speechStatusEl.textContent = pesan || "";
+    }
+
+    function aturTampilanSpeaker(aktif) {
+      sedangMemutarSuara = aktif;
+      btnSpeak.classList.toggle("is-speaking", aktif);
+      btnSpeak.setAttribute("aria-pressed", aktif ? "true" : "false");
+      const label = aktif ? "Hentikan pelafalan Mandarin" : "Dengarkan pelafalan Mandarin";
+      btnSpeak.setAttribute("aria-label", label);
+      btnSpeak.setAttribute("title", label);
+    }
+
+    function hentikanSuaraMandarin() {
+      utteranceAktif = null;
+      aturTampilanSpeaker(false);
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+    }
+
+    function toggleSuaraMandarin() {
+      if (sedangMemutarSuara) {
+        hentikanSuaraMandarin();
+        return;
+      }
+
+      setPesanSuara("");
+
+      const teksHanzi = dataAktif && dataAktif.hanziFinal ? dataAktif.hanziFinal : "";
+      if (!teksHanzi) return;
+
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        setPesanSuara("Paket suara Mandarin belum tersedia di perangkat ini.");
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const zhVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("zh-cn")) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("zh")) ||
+          null;
+
+        if (voices.length > 0 && !zhVoice) {
+          setPesanSuara("Paket suara Mandarin belum tersedia di perangkat ini.");
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(teksHanzi);
+        utter.lang = zhVoice ? zhVoice.lang : "zh-CN";
+        if (zhVoice) {
+          utter.voice = zhVoice;
+        }
+        utter.rate = 0.9;
+
+        utter.onstart = () => {
+          if (utteranceAktif !== utter) return;
+          aturTampilanSpeaker(true);
+          setPesanSuara("");
+        };
+
+        utter.onend = () => {
+          if (utteranceAktif === utter) {
+            utteranceAktif = null;
+          }
+          aturTampilanSpeaker(false);
+        };
+
+        utter.onerror = (event) => {
+          const isCurrent = utteranceAktif === utter;
+          if (isCurrent) {
+            utteranceAktif = null;
+          }
+          aturTampilanSpeaker(false);
+
+          const errCode = event && event.error ? String(event.error).toLowerCase() : "";
+          const dihentikanManual =
+            errCode === "interrupted" ||
+            errCode === "canceled" ||
+            errCode === "cancelled";
+
+          if (!dihentikanManual && isCurrent) {
+            setPesanSuara("Paket suara Mandarin belum tersedia di perangkat ini.");
+          }
+        };
+
+        utteranceAktif = utter;
+        aturTampilanSpeaker(true);
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        utteranceAktif = null;
+        aturTampilanSpeaker(false);
+        setPesanSuara("Paket suara Mandarin belum tersedia di perangkat ini.");
+      }
+    }
+
+    function punyaNamaUser() {
+      return inputNama.value.trim().length > 0;
+    }
+
+    function setTombolSiap() {
+      btnGenerate.disabled = false;
+      btnGenerate.classList.remove("loading", "locked");
+      btnGenerate.innerHTML = "Generate Nama Mandarin";
+      lockNote.textContent = "";
+    }
+
+    function setTombolKosong() {
+      btnGenerate.disabled = true;
+      btnGenerate.classList.remove("loading");
+      btnGenerate.classList.add("locked");
+      btnGenerate.innerHTML = "Generate Nama Mandarin";
+      lockNote.textContent = "Masukkan nama panggilan terlebih dahulu untuk membuat nama.";
+    }
+
+    function setTombolLoading() {
+      btnGenerate.disabled = true;
+      btnGenerate.classList.remove("locked");
+      btnGenerate.classList.add("loading");
+      btnGenerate.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span><span>Merangkai aksara...</span>`;
+      lockNote.textContent = "Menyiapkan kombinasi nama...";
+    }
+
+    function setTombolTerkunciSetelahBuat() {
+      btnGenerate.disabled = true;
+      btnGenerate.classList.remove("loading");
+      btnGenerate.classList.add("locked");
+      btnGenerate.innerHTML = "Nama Sudah Dibuat";
+      lockNote.textContent = "Ubah input, kesan, nuansa, atau pilihan vibe untuk membuat lagi.";
+    }
+
+    function sinkronkanStatusTombol() {
+      if (sedangLoading) {
+        setTombolLoading();
+        return;
+      }
+      if (!punyaNamaUser()) {
+        setTombolKosong();
+        return;
+      }
+      if (sudahGenerateUntukInputIni) {
+        setTombolTerkunciSetelahBuat();
+        return;
+      }
+      setTombolSiap();
+    }
+
+    function sembunyikanHasilHalus() {
+      hentikanSuaraMandarin();
+      setPesanSuara("");
+      clearTimeout(timerHideResult);
+      const sedangTampil = kotakHasil.classList.contains("reveal") || kotakHasil.classList.contains("hiding");
+      if (!sedangTampil) return;
+
+      kotakHasil.classList.remove("reveal");
+      kotakHasil.classList.add("hiding");
+
+      timerHideResult = setTimeout(() => {
+        kotakHasil.classList.remove("hiding");
+        teksSalinSingkat = "";
+        teksSalinLengkap = "";
+      }, 240);
+    }
+
+    function pindahHalaman(tujuan, indexTab) {
+      if (tujuan === halamanAktif || sedangTransisi) return;
+      sedangTransisi = true;
+      hentikanSuaraMandarin();
+
+      const keluarEl = pages[halamanAktif];
+      const masukEl = pages[tujuan];
+
+      navPill.classList.remove("pos-1", "pos-2");
+      if (indexTab === 1) navPill.classList.add("pos-1");
+      if (indexTab === 2) navPill.classList.add("pos-2");
+
+      [tabGenerator, tabKamus, tabAbout].forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === indexTab);
+      });
+
+      keluarEl.classList.remove("active");
+      keluarEl.classList.add("leaving");
+
+      setTimeout(() => {
+        keluarEl.classList.remove("leaving");
+        masukEl.classList.add("active");
+        halamanAktif = tujuan;
+        sedangTransisi = false;
+      }, 220);
+    }
+
+    function pilihKesan(kesan) {
+      kesanAktif = kesan;
+      document.querySelectorAll("#kesanChips .chip-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.kesan === kesan);
+      });
+      batalkanLoadingDanResetHasil();
+    }
+
+    function pilihNuansa(nuansa) {
+      nuansaAktif = nuansa;
+      document.querySelectorAll("#styleChips .chip-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.style === nuansa);
+      });
+      batalkanLoadingDanResetHasil();
+    }
+
+    function pilihKandidatNama(vibe, kesan, nuansa) {
+      const basisVibe = daftarNamaReferensi.filter((item) => item.vibe === vibe);
+      const sumberVibe = basisVibe.length > 0 ? basisVibe : daftarNamaReferensi;
+
+      const cocokKesan = kesan !== "netral"
+        ? sumberVibe.filter((item) => Array.isArray(item.kesan) && item.kesan.includes(kesan))
+        : sumberVibe;
+
+      const basisKesan = cocokKesan.length > 0 ? cocokKesan : sumberVibe;
+
+      if (nuansa !== "netral") {
+        const cocokKesanDanNuansa = basisKesan.filter((item) => item.nuansa.includes(nuansa));
+        if (cocokKesanDanNuansa.length > 0) return cocokKesanDanNuansa;
+
+        const cocokNuansaSaja = sumberVibe.filter((item) => item.nuansa.includes(nuansa));
+        if (cocokNuansaSaja.length > 0) return cocokNuansaSaja;
+      }
+
+      return basisKesan;
+    }
+
+    function acak(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function batalkanLoadingDanResetHasil() {
+      clearTimeout(timerLoading);
+      sedangLoading = false;
+      sudahGenerateUntukInputIni = false;
+      sembunyikanHasilHalus();
+      sinkronkanStatusTombol();
+    }
+
+    inputNama.addEventListener("input", () => {
+      const nilaiSekarang = inputNama.value.trim();
+      const adaHasil = kotakHasil.classList.contains("reveal") || kotakHasil.classList.contains("hiding");
+
+      if (!nilaiSekarang) {
+        batalkanLoadingDanResetHasil();
+        return;
+      }
+
+      if (!sedangLoading && !sudahGenerateUntukInputIni && !adaHasil) {
+        sinkronkanStatusTombol();
+        return;
+      }
+
+      if (nilaiSekarang !== nilaiNamaSaatGenerate) {
+        batalkanLoadingDanResetHasil();
+      }
+    });
+
+    selectVibe.addEventListener("change", batalkanLoadingDanResetHasil);
+
+    function buatSparkle(container) {
+      const warna = ["#b83232", "#c8963e", "#e07a5f", "#f2cc8f"];
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement("span");
+        dot.className = "sparkle";
+        const angle = (Math.PI * 2 * i) / 14;
+        const dist = 45 + Math.random() * 55;
+        dot.style.left = "50%";
+        dot.style.top = "38%";
+        dot.style.background = warna[i % warna.length];
+        dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        container.appendChild(dot);
+        setTimeout(() => dot.remove(), 800);
+      }
+    }
+
+    function renderRiwayat() {
+      const section = document.getElementById("historySection");
+      const listEl = document.getElementById("historyList");
+      if (riwayatSesi.length === 0) {
+        section.classList.remove("visible");
+        listEl.innerHTML = "";
+        return;
+      }
+      section.classList.add("visible");
+      listEl.innerHTML = riwayatSesi
+        .map(
+          (item, idx) => `
+          <div class="history-item" role="button" tabindex="0" onclick="muatRiwayat(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();muatRiwayat(${idx});}">
+            <div>
+              <span class="history-hanzi">${escapeHtml(item.hanzi)}</span>
+              <strong>${escapeHtml(item.pinyin)}</strong>
+            </div>
+            <span class="history-meta">${escapeHtml(item.label)}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function tampilkanDataNama(record, animasiBaru = true) {
+      hentikanSuaraMandarin();
+      setPesanSuara("");
+
+      dataAktif = record;
+      const { namaUser, c1, c2, c3, hanziFinal, info1, info2, info3, pinyinGabung } = record;
+
+      const sapaan = `Untuk ${namaUser}: `;
+      const deskripsiPlain =
+        `${sapaan}Marga ${c1} (${info1.pinyin}): ${info1.arti} ` +
+        `Aksara ${c2} (${info2.pinyin}): ${info2.arti} ` +
+        `Aksara ${c3} (${info3.pinyin}): ${info3.arti}`;
+
+      teksSalinSingkat = `${hanziFinal} (${pinyinGabung})`;
+      teksSalinLengkap = `${hanziFinal} (${pinyinGabung})\n${deskripsiPlain}`;
+
+      const hanziRow = document.getElementById("hanziRow");
+      hanziRow.innerHTML = `
+        <div class="char-pill">
+          <span class="char-hanzi">${escapeHtml(c1)}</span>
+          <span class="char-role">Marga</span>
+        </div>
+        <div class="char-pill">
+          <span class="char-hanzi">${escapeHtml(c2)}</span>
+          <span class="char-role">Aksara 1</span>
+        </div>
+        <div class="char-pill">
+          <span class="char-hanzi">${escapeHtml(c3)}</span>
+          <span class="char-role">Aksara 2</span>
+        </div>
+      `;
+
+      document.getElementById("pinyinOut").textContent = pinyinGabung;
+      document.getElementById("toneOut").textContent =
+        "Tanda diakritik vokal pada pinyin menunjukkan nada (shēngdiào) dalam bahasa Mandarin.";
+
+      document.getElementById("artiOut").innerHTML =
+        `<b>Untuk ${escapeHtml(namaUser)}:</b><br>` +
+        `• <b>${escapeHtml(c1)} (${escapeHtml(info1.pinyin)})</b> — ${escapeHtml(info1.arti)}<br>` +
+        `• <b>${escapeHtml(c2)} (${escapeHtml(info2.pinyin)})</b> — ${escapeHtml(info2.arti)}<br>` +
+        `• <b>${escapeHtml(c3)} (${escapeHtml(info3.pinyin)})</b> — ${escapeHtml(info3.arti)}`;
+
+      kotakHasil.classList.remove("reveal", "hiding");
+      void kotakHasil.offsetWidth;
+      kotakHasil.classList.add("reveal");
+
+      if (animasiBaru) {
+        buatSparkle(kotakHasil);
+      }
+
+      document.getElementById("btnCopy").textContent = "Salin Nama";
+      document.getElementById("btnCopyFull").textContent = "Salin Lengkap";
+      document.getElementById("btnDownloadPng").textContent = "Unduh PNG";
+    }
+
+    function muatRiwayat(index) {
+      const item = riwayatSesi[index];
+      if (!item) return;
+      inputNama.value = item.namaUser;
+      selectVibe.value = item.vibe;
+      nilaiNamaSaatGenerate = item.namaUser;
+      sudahGenerateUntukInputIni = true;
+      sinkronkanStatusTombol();
+      tampilkanDataNama(item, false);
+    }
+
+    function buatNama() {
+      if (sedangLoading || sudahGenerateUntukInputIni || !punyaNamaUser()) {
+        sinkronkanStatusTombol();
+        return;
+      }
+
+      clearTimeout(timerLoading);
+      clearTimeout(timerHideResult);
+      kotakHasil.classList.remove("hiding");
+
+      const namaUser = inputNama.value.trim();
+      const vibe = selectVibe.value;
+      nilaiNamaSaatGenerate = namaUser;
+      sedangLoading = true;
+      setTombolLoading();
+
+      timerLoading = setTimeout(() => {
+        if (!punyaNamaUser()) {
+          sedangLoading = false;
+          setTombolKosong();
+          return;
+        }
+
+        const kandidat = pilihKandidatNama(vibe, kesanAktif, nuansaAktif);
+        const pilihan = acak(kandidat);
+        const [, c2, c3] = pilihan.hanzi.split("");
+        const c1 = acak(daftarMarga);
+        const hanziFinal = `${c1}${c2}${c3}`;
+
+        const info1 = getInfoKarakter(c1);
+        const info2 = getInfoKarakter(c2);
+        const info3 = getInfoKarakter(c3);
+        const pinyinGabung = `${info1.pinyin} ${info2.pinyin}${info3.pinyin}`;
+
+        const record = {
+          namaUser,
+          vibe,
+          c1,
+          c2,
+          c3,
+          hanziFinal,
+          info1,
+          info2,
+          info3,
+          pinyinGabung
+        };
+
+        tampilkanDataNama(record, true);
+
+        riwayatSesi.unshift({
+          ...record,
+          hanzi: hanziFinal,
+          pinyin: pinyinGabung,
+          label: namaUser
+        });
+        if (riwayatSesi.length > 4) riwayatSesi.pop();
+        renderRiwayat();
+
+        sedangLoading = false;
+        sudahGenerateUntukInputIni = true;
+        setTombolTerkunciSetelahBuat();
+      }, 700);
+    }
+
+    function tulisClipboard(teks, onSukses) {
+      if (!teks) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard
+          .writeText(teks)
+          .then(onSukses)
+          .catch(() => {
+            salinFallback(teks, onSukses);
+          });
+      } else {
+        salinFallback(teks, onSukses);
+      }
+    }
+
+    function salinFallback(teks, onSukses) {
+      try {
+        const area = document.createElement("textarea");
+        area.value = teks;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+        onSukses();
+      } catch (_) {}
+    }
+
+    function salinNamaSingkat() {
+      if (!teksSalinSingkat) return;
+      tulisClipboard(teksSalinSingkat, () => {
+        document.getElementById("btnCopy").textContent = "Tersalin ✓";
+      });
+    }
+
+    function salinFormatLengkap() {
+      if (!teksSalinLengkap) return;
+      tulisClipboard(teksSalinLengkap, () => {
+        document.getElementById("btnCopyFull").textContent = "Lengkap Tersalin ✓";
+      });
+    }
+
+    function bungkusTeksCanvas(ctx, teks, x, y, maxWidth, lineHeight) {
+      const kata = teks.split(" ");
+      let baris = "";
+      let posY = y;
+
+      for (let i = 0; i < kata.length; i++) {
+        const uji = baris ? `${baris} ${kata[i]}` : kata[i];
+        if (ctx.measureText(uji).width > maxWidth && baris) {
+          ctx.fillText(baris, x, posY);
+          baris = kata[i];
+          posY += lineHeight;
+        } else {
+          baris = uji;
+        }
+      }
+      if (baris) {
+        ctx.fillText(baris, x, posY);
+      }
+      return posY;
+    }
+
+    async function unduhKartuPng() {
+      if (!dataAktif) return;
+
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_) {}
+      }
+
+      const canvas = document.getElementById("kartuCanvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const { namaUser, vibe, c1, c2, c3, hanziFinal, info1, info2, info3, pinyinGabung } = dataAktif;
+
+      // Desain kartu awal: latar krem-hangat dengan bingkai merah-emas klasik
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "#fffaf5");
+      bgGrad.addColorStop(1, "#fcf2e8");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#c8963e";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(38, 38, w - 76, h - 76);
+
+      ctx.strokeStyle = "rgba(184, 50, 50, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, w - 104, h - 104);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#b83232";
+      ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText("ZìLab · KARTU NAMA MANDARIN", w / 2, 128);
+
+      ctx.fillStyle = "#231918";
+      ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Untuk ${namaUser}`, w / 2, 182);
+
+      ctx.fillStyle = "#b83232";
+      ctx.font = '700 132px "Noto Serif SC", serif';
+      ctx.fillText(hanziFinal, w / 2, 355);
+
+      ctx.fillStyle = "#231918";
+      ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(pinyinGabung, w / 2, 430);
+
+      ctx.fillStyle = "#6e5d5b";
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Vibe: ${labelVibeMap[vibe] || vibe}`, w / 2, 476);
+
+      const rincian = [
+        { peran: "Marga", char: c1, info: info1 },
+        { peran: "Aksara 1", char: c2, info: info2 },
+        { peran: "Aksara 2", char: c3, info: info3 }
+      ];
+
+      let yCursor = 550;
+      rincian.forEach((item) => {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(184, 50, 50, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.fillRect(92, yCursor, w - 184, 134);
+        ctx.strokeRect(92, yCursor, w - 184, 134);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#b83232";
+        ctx.font = '700 46px "Noto Serif SC", serif';
+        ctx.fillText(item.char, 168, yCursor + 82);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#231918";
+        ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${item.peran} · ${item.info.pinyin}`, 240, yCursor + 44);
+
+        ctx.fillStyle = "#6e5d5b";
+        ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+        bungkusTeksCanvas(ctx, item.info.arti, 240, yCursor + 78, w - 356, 26);
+
+        yCursor += 152;
+      });
+
+      // Footer kartu: identitas di atas, catatan referensi kreatif/non-resmi di bawahnya
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#231918";
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText("©ZìLab · LiyaSyntax 2026", w / 2, h - 126);
+
+      ctx.fillStyle = "#6e5d5b";
+      ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+      bungkusTeksCanvas(
+        ctx,
+        "Referensi kreatif & non-resmi — bukan transliterasi baku maupun acuan penamaan formal.",
+        w / 2,
+        h - 90,
+        w - 160,
+        25
+      );
+
+      const link = document.createElement("a");
+      const namaAman = namaUser.toLowerCase().replace(/[^a-z0-9_-]+/g, "-") || "nama";
+      link.download = `zilab-${namaAman}-${hanziFinal}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      document.getElementById("btnDownloadPng").textContent = "PNG Terunduh ✓";
+    }
+
+    function susunDataKamus() {
+      const itemMarga = daftarMarga.map((k) => {
+        const d = getInfoKarakter(k);
+        return { char: k, pinyin: d.pinyin, label: "Marga", kategori: "marga", arti: d.arti };
+      });
+
+      const semuaAksaraKeys = Array.from(
+        new Set([...Object.keys(infoAksara).filter((k) => !daftarMarga.includes(k)), ...Object.keys(artiTambahan)])
+      );
+      const itemAksara = semuaAksaraKeys.map((k) => {
+        const d = getInfoKarakter(k);
+        return { char: k, pinyin: d.pinyin, label: "Aksara", kategori: "karakter", arti: d.arti };
+      });
+
+      const itemContoh = daftarNamaReferensi.map((n) => {
+        const [a, b, c] = n.hanzi.split("");
+        const py = `${getInfoKarakter(a).pinyin} ${getInfoKarakter(b).pinyin}${getInfoKarakter(c).pinyin}`;
+        return {
+          char: n.hanzi,
+          pinyin: py,
+          label: n.vibe,
+          kategori: "contoh",
+          arti: `${getInfoKarakter(b).arti.split(";")[0]} & ${getInfoKarakter(c).arti.split(";")[0]}.`
+        };
+      });
+
+      return [...itemMarga, ...itemAksara, ...itemContoh];
+    }
+
+    const dataKamus = susunDataKamus();
+
+    function normalisasiTeks(teks) {
+      return teks
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function renderDaftarKamus(langsung = false) {
+      const listEl = document.getElementById("kamusList");
+      const kataKunciRaw = cariKamusInput ? cariKamusInput.value.trim() : "";
+      const kataKunci = normalisasiTeks(kataKunciRaw);
+
+      const perbaruiIsi = () => {
+        let tersaring =
+          kategoriKamusAktif === "semua"
+            ? dataKamus
+            : dataKamus.filter((d) => d.kategori === kategoriKamusAktif);
+
+        if (kataKunci) {
+          const kataKunciExact = kataKunciRaw.toLowerCase();
+          const cocokLangsung = tersaring.filter((item) => {
+            const charLower = item.char.toLowerCase();
+            const pinyinExact = item.pinyin.toLowerCase();
+            const pinyinNorm = normalisasiTeks(item.pinyin);
+            const bagianPinyin = pinyinNorm.split(/\s+/);
+
+            if (charLower.includes(kataKunciExact)) return true;
+            if (pinyinExact === kataKunciExact || pinyinNorm === kataKunci) return true;
+            if (bagianPinyin.some((suku) => suku === kataKunci || suku.startsWith(kataKunci))) return true;
+            return false;
+          });
+
+          if (cocokLangsung.length > 0) {
+            tersaring = cocokLangsung;
+          } else {
+            tersaring = tersaring.filter((item) => {
+              const gabungan = normalisasiTeks(`${item.char} ${item.pinyin} ${item.label} ${item.arti}`);
+              return gabungan.includes(kataKunci);
+            });
+          }
+        }
+
+        if (tersaring.length === 0) {
+          listEl.innerHTML = `
+            <div class="kamus-empty">
+              Tidak ditemukan entri untuk "<strong>${escapeHtml(kataKunciRaw)}</strong>".
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = tersaring
+            .map(
+              (item, idx) => `
+              <div class="kamus-item" style="animation-delay: ${Math.min(idx * 18, 140)}ms">
+                <div class="kamus-char">${escapeHtml(item.char)}</div>
+                <div class="kamus-info">
+                  <div class="kamus-top">
+                    <span class="kamus-pinyin">${escapeHtml(item.pinyin)}</span>
+                    <span class="kamus-badge">${escapeHtml(item.label)}</span>
+                  </div>
+                  <div class="kamus-arti">${escapeHtml(item.arti)}</div>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+        }
+
+        listEl.scrollTop = 0;
+        listEl.classList.remove("is-updating");
+      };
+
+      clearTimeout(timerRenderKamus);
+
+      if (langsung) {
+        perbaruiIsi();
+        return;
+      }
+
+      listEl.classList.add("is-updating");
+      timerRenderKamus = setTimeout(perbaruiIsi, 120);
+    }
+
+    function filterKamus(kategori, tombolEl) {
+      kategoriKamusAktif = kategori;
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      tombolEl.classList.add("active");
+      clearTimeout(timerCariKamus);
+      renderDaftarKamus(false);
+    }
+
+    cariKamusInput.addEventListener("input", () => {
+      clearTimeout(timerCariKamus);
+      timerCariKamus = setTimeout(() => {
+        renderDaftarKamus(false);
+      }, 220);
+    });
+
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
+
+    renderDaftarKamus(true);
+    sinkronkanStatusTombol();
+  </script>
+</body>
+</html>
